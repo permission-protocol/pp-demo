@@ -1,52 +1,21 @@
-# Setting Up Your Fork
+# Choose your GitHub setup
 
-Want to try Permission Protocol on your own repo? Here's how:
+## Get a signed approval on an existing repository
 
-## 1. Create a PP Account
+Start with the [hosted GitHub App guide](https://github.com/permission-protocol/docs#get-a-signed-approval-on-your-own-github-repository). Ask the workspace owner or admin to confirm the repository connection. Coordinate ruleset changes with your team because they can block other pull requests.
 
-Go to [app.permissionprotocol.com](https://app.permissionprotocol.com) and sign up.
+Look for the App’s `permission-protocol/approval` check on the current PR head. This path needs neither a classic personal access token nor the Actions secrets from this template.
 
-## 2. Connect GitHub
+## Practice with GitHub Actions in an isolated copy
 
-In the PP dashboard:
-1. Go to Settings → GitHub
-2. Click "Connect GitHub"
-3. Use a **Classic Personal Access Token** with `repo` scope
-4. Grant access to your fork's organization
+Follow [Run the Actions example](README.md#run-the-actions-example). This [workflow](.github/workflows/deploy-gate.yml) runs on pull requests targeting `main`. Its job is **Permission Protocol Deploy Gate**. To enforce it, [require that job on the target branch](README.md#does-a-failed-check-prevent-merging).
 
-## 3. Add Your Repo
+## If there is no signing link
 
-1. Go to Settings → Repositories
-2. Click "Add Repository"
-3. Select your fork of pp-demo
+Check the repository name, PR number and current head SHA in the run. A link to the general requests page can appear even when no request exists.
 
-## 4. Get API Keys
+- **Repository removed.** Confirm that the credentials belong to the intended workspace. Ask its owner to review **Excluded from this workspace** in [Connections](https://app.permissionprotocol.com/c/connections). Keep intentional exclusions in place. If the owner wants to restore the repository, confirm GitHub App access and choose **Reconnect**. Recheck [Protection](https://app.permissionprotocol.com/c/protection) and the branch requirements before relying on enforcement.
+- **Missing create scope.** Ask the workspace owner to check the key’s `deployRequests.create` scope or the configured trusted request-create token. Keep credentials out of logs, issues and pull requests.
+- **Repository outside the allowlist.** Ask the owner whether the repository belongs in the allowed set. Do not broaden access just to make a practice run pass.
 
-1. Go to Settings → API Keys
-2. Create a new API key (copy it immediately)
-3. Create a "Request Create Token" for auto-creating deploy requests
-
-## 5. Add GitHub Secrets
-
-In your fork's Settings → Secrets → Actions:
-
-| Secret | Value |
-|--------|-------|
-| `PP_BASE_URL` | `https://app.permissionprotocol.com` |
-| `PP_API_KEY` | Your API key from step 4 |
-| `PP_REQUEST_CREATE_TOKEN` | Your request create token from step 4 |
-
-## 6. Test It
-
-1. Create a branch
-2. Edit `deploy/config.yml`
-3. Open a PR
-4. Watch the gate fail
-5. Click the approval link
-6. Approve in PP
-7. Re-run the workflow
-8. Merge!
-
----
-
-**Questions?** Open an issue or visit [permissionprotocol.com](https://permissionprotocol.com)
+After resolving the cause, check the current head again. Reconnecting a repository does not approve a change.
