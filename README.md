@@ -1,210 +1,25 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/❌_No_Receipt_→_No_Merge-ENFORCED-ef4444?style=for-the-badge" alt="No Receipt → No Merge">
-  <img src="https://img.shields.io/github/forks/permission-protocol/pp-demo?style=for-the-badge&label=Forks&color=0ea5e9" alt="Fork count">
-</p>
+# Permission Protocol Deploy Gate demo
 
-<h1 align="center">Permission Protocol Demo</h1>
+This template runs a GitHub Actions check on pull requests targeting `main`. It demonstrates how to request approval for a protected change and check the receipt against the pull request commit.
 
-<p align="center">
-  <strong>Merge blocked by default until a human signs the receipt.</strong>
-</p>
+**Want to try this on a repository you already administer?** [Follow the hosted GitHub App guide](https://github.com/permission-protocol/docs#get-a-signed-approval-on-your-own-github-repository). That path uses the App’s approval check and skips this template’s CI credentials.
 
-<p align="center">
-  <a href="#-see-it-in-action"><img src="https://img.shields.io/badge/🎥_45s_Demo-Record_and_Drop_GIF-111827?style=flat-square" alt="45-second demo placeholder"></a>
-</p>
+## Run the Actions example
 
-<p align="center">
-  <img src="assets/demo.gif" alt="45-second demo GIF placeholder (replace with fresh recording)" width="760">
-</p>
+1. [Create a repository from this template](https://github.com/permission-protocol/pp-demo/generate). Use an isolated repository with GitHub Actions enabled and no production deployment attached.
+2. Set the repository’s `PP_API_KEY` Actions secret. The [workflow](.github/workflows/deploy-gate.yml) uses it to verify receipts. A modern key with `receipts.verify` and `deployRequests.create` can also request approval, subject to workspace rules. Set `PP_REQUEST_CREATE_TOKEN` only if your setup uses a separate trusted token. Scope credentials to this example and keep them out of commits, issues and logs.
+3. From a new branch in your copy, add a harmless comment to [deploy/config.yml](deploy/config.yml). Open a ready-for-review pull request into `main` with **auto-merge off**. The `protected-paths` pattern flags changes under `deploy/` and `.github/workflows/` for risk assessment. It does **not** limit which pull requests require approval. Even a README edit can require a receipt.
+4. Open **Deploy Gate** in the pull request checks. Follow the link to the specific request and verify the repository, PR number and head commit before signing. If you see only the general requests page or a skip reason, [check why the request is missing](SETUP.md#if-there-is-no-signing-link).
+5. After an eligible signer approves, rerun the failed job on the same commit. Compare the receipt and the checked commit with the current PR head. If a new commit arrived, inspect the new run before proceeding. Close the example PR without merging.
 
-<p align="center">
-  <a href="https://github.com/permission-protocol/pp-demo/pull/35">
-    <img src="https://img.shields.io/badge/🔴_LIVE_DEMO-PR_%231_Blocked-critical?style=flat-square" alt="Live Demo">
-  </a>
-  <img src="https://img.shields.io/badge/🛡️_Deploy_Gate-Enabled-success?style=flat-square" alt="Deploy Gate Enabled">
-  <a href="https://permissionprotocol.com">
-    <img src="https://img.shields.io/badge/Permission_Protocol-Visit-blue?style=flat-square" alt="Permission Protocol">
-  </a>
-</p>
+## Does a failed check prevent merging?
 
-<p align="center">
-  <img src="https://img.shields.io/badge/❌_No_Receipt_→_No_Merge-ENFORCED-ef4444?style=for-the-badge" alt="No Receipt → No Merge">
-  <img src="https://img.shields.io/github/forks/permission-protocol/pp-demo?style=for-the-badge&label=Forks&color=0ea5e9" alt="Fork count">
-</p>
+The workflow sets `fail-mode: closed`. GitHub enforces a merge requirement separately. For this example, configure a ruleset or branch protection on `main` requiring **Permission Protocol Deploy Gate**. Review the target branch, enforcement and bypass settings, then verify that GitHub shows the merge blocked while the required check fails. A passing job can still leave other review requirements outstanding.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Protects-7_Repos-blueviolet?style=for-the-badge" alt="Protects 7 Repos">
-  <img src="https://img.shields.io/badge/Approvals_Issued-268-blue?style=for-the-badge" alt="Approvals Issued">
-</p>
+If you opened a draft, mark it ready and rerun the check. The [workflow triggers](.github/workflows/deploy-gate.yml) determine which events start a new run.
 
----
+## References
 
-## ⚡ Quickstart (3 minutes)
-
-<p align="center">
-  <a href="https://github.com/permission-protocol/pp-demo/generate">
-    <img src="https://img.shields.io/badge/Use_This_Template-→-green?style=for-the-badge" alt="Use Template">
-  </a>
-</p>
-
-1. Click **"Use this template"** above
-2. Add your `PP_API_KEY` and `PP_REQUEST_CREATE_TOKEN` secrets ([get them here](https://app.permissionprotocol.com))
-3. Open a PR → Watch it fail → Approve → Merge
-
-**You're protected.** The Deploy Gate workflow is already included in `.github/workflows/deploy-gate.yml`.
-
----
-
-## 🎬 See It In Action
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  PR #1: test: Trigger PP deploy gate                        │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│  ❌ Deploy Gate — FAILED                                    │
-│                                                             │
-│  ═══════════════════════════════════════════════════════   │
-│    🔐 PERMISSION PROTOCOL - Deploy Authorization Required   │
-│  ═══════════════════════════════════════════════════════   │
-│                                                             │
-│  ❌ NO RECEIPT - Approval required                          │
-│                                                             │
-│  This PR changes protected deployment files.                │
-│  A human must approve before merge.                         │
-│                                                             │
-│  👉 APPROVE HERE: https://app.permissionprotocol.com/...    │
-│                                                             │
-│  After approval, re-run this workflow.                      │
-│  ═══════════════════════════════════════════════════════   │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
-```
-
-**[→ View the actual blocked PR](https://github.com/permission-protocol/pp-demo/pull/35)**
-
----
-
-## The Problem
-
-Your AI agent just pushed to main.  
-It passed CI.  
-It deployed to production.
-
-**Who approved it?**
-
-Not a human. Not a policy. **Nobody.**
-
----
-
-## The Solution
-
-```
-No Receipt → No Merge
-```
-
-Every deploy requires a cryptographic receipt. Signed by a human. Auditable forever.
-
----
-
-## How It Works
-
-```
-   PR opened
-       │
-       ▼
-┌──────────────────┐
-│  CI runs check   │
-└────────┬─────────┘
-         │
-         ▼
-┌──────────────────┐     ┌─────────────────────┐
-│ Receipt exists?  │────▶│  ✅ Merge allowed   │
-└────────┬─────────┘ YES └─────────────────────┘
-         │ NO
-         ▼
-┌──────────────────┐
-│  ❌ CI FAILS     │
-│  Shows approval  │
-│  link in logs    │
-└────────┬─────────┘
-         │
-         ▼
-┌──────────────────┐
-│ Human approves   │
-│ in PP dashboard  │
-└────────┬─────────┘
-         │
-         ▼
-┌──────────────────┐
-│ Re-run CI        │
-│ ✅ Now passes    │
-└──────────────────┘
-```
-
----
-
-## Try It Yourself
-
-### 1. Fork this repo
-[![Fork](https://img.shields.io/badge/Fork_This_Repo-→-green?style=for-the-badge)](https://github.com/permission-protocol/pp-demo/fork)
-
-### 2. Set up Permission Protocol
-See [SETUP.md](./SETUP.md) for full instructions.
-
-### 3. Open a PR touching `deploy/`
-```bash
-git checkout -b test-gate
-echo "# test" >> deploy/config.yml
-git commit -am "test: trigger gate"
-git push origin test-gate
-# Open PR → Watch it fail → Approve → Watch it pass
-```
-
----
-
-## Protected Paths
-
-Any PR touching these paths requires PP approval:
-
-| Path | Why |
-|------|-----|
-| `deploy/*` | Production configuration |
-| `.github/workflows/*` | CI/CD pipeline |
-
----
-
-## The Receipt
-
-Every approval generates a cryptographic receipt:
-
-```json
-{
-  "id": "rec_abc123",
-  "status": "APPROVED",
-  "scope": {
-    "repo": "permission-protocol/pp-demo",
-    "prNumber": 1,
-    "headSha": "abc123",
-    "capability": "deploy:production"
-  },
-  "approver": "you@company.com",
-  "signature": "0x...",
-  "expiresAt": "2026-02-21T00:00:00Z"
-}
-```
-
-Immutable. Auditable. Cryptographically signed.
-
----
-
-<p align="center">
-  <a href="https://permissionprotocol.com/#waitlist">
-    <img src="https://img.shields.io/badge/Get_Permission_Protocol-Request_Access-black?style=for-the-badge" alt="Get Access">
-  </a>
-</p>
-
-<p align="center">
-  <sub>Built by <a href="https://permissionprotocol.com">Permission Protocol</a> · The Signer of Record for Autonomous Systems</sub>
-</p>
-# refreshed 2026-03-26T14:36:42Z
+- [Example pull request #35](https://github.com/permission-protocol/pp-demo/pull/35)
+- [Deploy Gate action and inputs](https://github.com/permission-protocol/deploy-gate/blob/v2/action.yml)
+- [Permission Protocol](https://permissionprotocol.com)
